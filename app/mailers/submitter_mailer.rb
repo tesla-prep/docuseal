@@ -246,9 +246,9 @@ class SubmitterMailer < ApplicationMailer
       reply_to = (submitter.submission.created_by_user || submitter.template.author)&.friendly_name&.sub(/\+\w+@/, '@')
     end
 
-    return nil if reply_to.to_s.match?(NO_REPLY_REGEXP)
+    reply_to = nil if reply_to.to_s.match?(NO_REPLY_REGEXP)
 
-    reply_to
+    [reply_to, ENV['SMTP_REPLY_TO'].presence].compact.uniq.join(', ').presence
   end
 
   def add_completed_email_attachments!(submitter, with_audit_log: true, with_documents: true)
